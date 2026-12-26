@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.iem_peq_studio/
+cache/
+*.sqlite
