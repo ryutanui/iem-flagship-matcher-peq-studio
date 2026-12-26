@@ -11,9 +11,9 @@ re-targets the graph and the PEQ. If your IEM is already at the top of
 the price pool, the nearest flagships are shown and plainly labelled as
 not a step up.
 
-![IEM Flagship Matcher & PEQ Studio](Screenshot%202026-12-26%20at%2009.26.21.png)
-![IEM Flagship Matcher & PEQ Studio](Screenshot%202026-12-26%20at%2009.26.39.png)
-![IEM Flagship Matcher & PEQ Studio](Screenshot%202026-12-26%20at%2009.26.51.png)
+![IEM Flagship Matcher & PEQ Studio](docs/Screenshot%202026-12-26%20at%2009.26.21.png)
+![IEM Flagship Matcher & PEQ Studio](docs/Screenshot%202026-12-26%20at%2009.26.39.png)
+![IEM Flagship Matcher & PEQ Studio](docs/Screenshot%202026-12-26%20at%2009.26.51.png)
 
 
 A macOS desktop app (Apple Silicon friendly), written in Python with
