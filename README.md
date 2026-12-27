@@ -26,30 +26,29 @@ Author: Ronny Ryutanui. Current version: v1.5.1.
 
 ## Run it on your Mac
 
-You need Python 3.11 or newer. The exact Python version you can use is
-decided by PySide6 wheel availability for your Mac — if the newest Python
-has no PySide6 wheel yet, use the newest Python that does (3.11–3.13 are
-safe bets; the code itself uses no version-specific syntax).
+No Python or Xcode to install first.
+
+1. Download the zip from the
+   [latest release](https://github.com/ryutanui/iem-flagship-matcher-peq-studio/releases/tag/v1.5.1)
+   and unzip it.
+2. Double-click **`Run IEM PEQ Studio.command`** in the unzipped folder.
+   If macOS Gatekeeper blocks it the first time, right-click the file →
+   **Open**.
+3. The first run fetches its own Python (3.12, via `uv`) and installs the
+   dependencies into a local `.venv` folder; later runs reuse it and start
+   straight away. If you already have Python 3.11+ installed, the launcher
+   uses that instead.
+
+This is a source release with a double-click launcher, not a packaged
+`.app` bundle yet.
+
+Prefer the terminal? Clone the repo and run the same launcher:
 
 ```bash
-cd iem-peq-studio
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python main.py
-```
-
-Or simply double-click / run the convenience script (first run installs
-dependencies into `.venv`, later runs reuse it):
-
-```bash
-chmod +x run_mac.sh
+git clone https://github.com/ryutanui/iem-flagship-matcher-peq-studio.git
+cd iem-flagship-matcher-peq-studio
 ./run_mac.sh
 ```
-
-This is a source release, not a packaged `.app` bundle. On macOS,
-double-clicking `Run IEM PEQ Studio.command` does the same thing;
-if Gatekeeper blocks it, right-click → Open the first time.
 
 ## What it does
 
