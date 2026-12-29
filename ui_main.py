@@ -199,10 +199,10 @@ class MainWindow(QMainWindow):
 
         title = QLabel(APP_NAME); title.setObjectName("title")
         title.setWordWrap(True)
-        subtitle = QLabel("Put in one IEM. The app automatically finds "
-                          "the nearest higher-tier match, proves it on "
-                          "the graph, and builds your PEQ from that "
-                          "similarity.")
+        subtitle = QLabel("Put in one IEM. Hear how it would be tuned "
+                          "following a higher-tier IEM's tonal "
+                          "balance — a preview to explore before "
+                          "buying, not a premium upgrade.")
         subtitle.setObjectName("subtitle"); subtitle.setWordWrap(True)
         v.addWidget(title); v.addWidget(subtitle)
 
@@ -605,10 +605,12 @@ class MainWindow(QMainWindow):
             f"Chosen from {pool_ready} higher-tier models with "
             "curves ready (Sync downloads the full flagship pool).\n"
             f"{basis}\n"
-            "Honest ceiling: this similarity is tonal balance. "
-            "PEQ can copy the balance, but distortion, decay and "
-            "soundstage of the flagship do not fully transfer to "
-            "your IEM.")
+            "Honest ceiling: this similarity is tonal balance "
+            "only. PEQ cannot copy detail, distortion, decay, "
+            "extension or soundstage, and the result may sound "
+            "smoother or more muted, not premium. Soften the "
+            "PEQ gains and set volume by ear if it feels held "
+            "back.")
         for rank, match in enumerate(self.matches, start=1):
             record = match.record
             card = QFrame(); card.setObjectName("card")

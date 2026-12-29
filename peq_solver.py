@@ -764,7 +764,8 @@ def explain_result(source_name: str, target_name: str, before_rmse: float,
         f"{closer:.0f}% closer to the {target_name} balance between 20 Hz "
         f"and 6 kHz (average difference {before_rmse:.2f} dB before, "
         f"{after_rmse:.2f} dB after). EQ can copy the tonal balance; it "
-        f"cannot change driver speed, soundstage size, or fit. The "
+        f"cannot copy detail, extension, soundstage size, or fit, and "
+        f"may sound smoother or more muted, not premium. The "
         f"{preamp:.1f} dB preamp simply turns the overall level down first "
-        f"so the boosts never clip — turn your volume up to compensate."
+        f"so the boosts never clip — set your volume by ear."
     )

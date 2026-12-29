@@ -1,15 +1,28 @@
 # IEM Flagship Matcher & PEQ Studio
 
-Type in one IEM — owned or not, partial name works — and the app
-automatically finds the nearest-similarity higher-tier (more expensive)
-IEM, draws both frequency-response curves on the graph as proof of the
-similarity, and calculates a 10-band parametric EQ (PEQ) that moves your
-IEM toward that flagship's tonal balance. Export is a universal
-EqualizerAPO-format `.txt` file for any device or app that imports PEQ
-(DAPs, Bluetooth DAC/amps, EQ apps). Clicking another Top-5 match card
-re-targets the graph and the PEQ. If your IEM is already at the top of
-the price pool, the nearest flagships are shown and plainly labelled as
-not a step up.
+**Hear how your IEM would be tuned if it followed a higher-tier IEM's
+tonal balance — explore before buying.** Type in one IEM — owned or
+not, partial name works — and the app automatically finds the
+nearest-similarity higher-tier (more expensive) IEM, draws both
+frequency-response curves on the graph as proof of the similarity, and
+calculates a 10-band parametric EQ (PEQ) that moves your IEM toward
+that IEM's tonal balance. Export is a universal EqualizerAPO-format
+`.txt` file for any device or app that imports PEQ (DAPs, Bluetooth
+DAC/amps, EQ apps). Clicking another Top-5 match card re-targets the
+graph and the PEQ. If your IEM is already at the top of the price
+pool, the nearest flagships are shown and plainly labelled as not a
+step up.
+
+**What this is not:** PEQ copies tonal balance only. It cannot copy
+the other IEM's driver detail, soundstage, treble extension, or low
+distortion — the qualities that usually make an expensive IEM feel
+premium. In the builder's own listening test on a real device, the
+full-strength result sounded smoother, even more muted or held back,
+not premium. Treat this app as a way to preview a flagship's tuning
+balance on the IEM you already own, and to explore before buying —
+not as an upgrade. If the result feels muted, soften the PEQ in the
+editor (lower the filter gains) and set your volume by ear; listening
+level is your personal choice.
 
 ![IEM Flagship Matcher & PEQ Studio](docs/Screenshot%202026-12-26%20at%2009.26.21.png)
 ![IEM Flagship Matcher & PEQ Studio](docs/Screenshot%202026-12-26%20at%2009.26.39.png)
@@ -84,7 +97,9 @@ cd iem-flagship-matcher-peq-studio
    Provisional badge, wRMSE + max Δ, curve source + confidence,
    and a plain-English explanation. Click a card to make it the
    target. Honest ceiling: similarity is tonal balance —
-   distortion, decay and soundstage do not fully transfer via PEQ.
+   detail, distortion, decay, extension and soundstage do not
+   transfer via PEQ, and the result may sound smoother or more
+   muted, not premium.
 3. **PEQ is calculated for you** — 10 biquad filters (low shelf, peaking,
    high shelf) fitted with scipy. Automatic fitting stops at 7.5–8 kHz
    because measurements above that depend heavily on ear-tip fit and the
@@ -96,7 +111,10 @@ cd iem-flagship-matcher-peq-studio
    Acoustic & Vocal, or Energetic / Bassy shaping on top of the match.
 6. **Edit manually** in the 10-Band PEQ Editor — sliders update the graph
    in real time. The automatic preamp turns the overall level down first
-   so boosts never clip digitally; turn your volume up to compensate.
+   so boosts never clip digitally; set your volume by ear to
+   compensate — listening level is your personal choice. If the
+   full-strength PEQ feels muted or held back, soften the filter
+   gains in the editor; partial correction often sounds better.
 7. **Export PEQ (.txt)** in universal EqualizerAPO format, with a no-space
    suggested file name such as `EW200_Target_Oxygen_50plus.txt` for easy
    import across devices and firmware.
@@ -165,8 +183,11 @@ fewer bands means a less precise match. The editor always keeps all
   best-known public specs for the built-ins, "—" where unknown.
   Top-5 flagship ranking only uses models with known price ($200+),
   driver/shell metadata and a downloaded curve.
-- EQ can copy another IEM's tonal balance. It cannot change driver
-  speed, soundstage size, or how an IEM fits your ear.
+- EQ can copy another IEM's tonal balance. It cannot copy driver
+  detail or speed, soundstage size, treble extension, low
+  distortion, or how an IEM fits your ear. Expect a tuning preview,
+  not a premium upgrade; the result may sound smoother or more
+  muted than your IEM stock.
 
 ## Project structure
 
