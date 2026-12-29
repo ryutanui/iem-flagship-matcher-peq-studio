@@ -24,7 +24,7 @@ from peq_solver import (GRID, TUNING_PREFERENCES, FilterBand, auto_preamp_db,
                         normalized_on_grid, rank_flagships, rmse, solve_peq)
 
 APP_NAME = "IEM Flagship Matcher & PEQ Studio"
-APP_VERSION = "1.5.1"
+APP_VERSION = "1.6.0"
 
 THEME = """
 QMainWindow, QWidget { background: #0F172A; color: #E2E8F0;
@@ -595,7 +595,11 @@ class MainWindow(QMainWindow):
                          if r.price >= 200 and r.has_curve
                          and r.driver not in ("", "—", "Unknown"))
         self.match_intro.setText(
-            f"{tier_note}\nScore = 40% curve similarity + 15% "
+            f"{tier_note}\nSame build first: IEMs with your exact "
+            "driver layout rank before near builds, and different "
+            "builds last (tonal preview only — PEQ can copy their "
+            "balance, not their detail, and may sound muted). "
+            "Within each build group, score = 40% curve similarity + 15% "
             "tilt (overall bass-to-treble lean) + 15% EQ "
             "feasibility (how cleanly ten PEQ bands can reach "
             "the target) + 30% driver/shell, adjusted for "
@@ -644,6 +648,15 @@ class MainWindow(QMainWindow):
                 "border-radius:8px; padding:1px 8px; font-weight:700; "
                 "font-size:11px;")
             bar_row.addWidget(badge)
+            build_colors = {0: "#10B981", 1: "#A3E635",
+                            2: "#F59E0B", 3: "#F472B6"}
+            bc = build_colors.get(match.build_tier, "#F59E0B")
+            build_badge = QLabel(match.build_label)
+            build_badge.setStyleSheet(
+                f"color:{bc}; border:1px solid {bc}; "
+                "border-radius:8px; padding:1px 8px; font-weight:700; "
+                "font-size:11px;")
+            bar_row.addWidget(build_badge)
             layout.addLayout(bar_row)
             meta = QLabel(
                 f"Est. ${record.price:,.0f} · {record.driver} · "

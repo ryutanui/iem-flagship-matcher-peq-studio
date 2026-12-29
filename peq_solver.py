@@ -506,6 +506,63 @@ def driver_family(driver: str) -> str:
     return d.strip()
 
 
+def parse_driver_config(driver: str) -> dict | None:
+    """Exact driver layout as {type: count}, or None if unknown.
+
+    "1DD+1PR" -> {"DD": 1, "PR": 1}; "Dual DD" -> {"DD": 2};
+    words like Hybrid/Tribrid describe the mix, not extra drivers.
+    Unknown/unparseable layouts return None — never guessed.
+    """
+    d = driver.strip().lower()
+    if d in ("", "—", "unknown"):
+        return None
+    d = d.replace("dual dd", "2dd").replace("dual dynamic", "2dd")
+    d = d.replace("single dd", "1dd").replace("single dynamic", "1dd")
+    if "planar" in d and "dd" not in d and "ba" not in d:
+        return {"PLANAR": 1}
+    import re as _re
+    pairs = _re.findall(r"(\d+)\s*(dd|ba|est|bc|pr)\b", d)
+    if not pairs:
+        return None
+    cfg: dict = {}
+    for count, kind in pairs:
+        cfg[kind.upper()] = cfg.get(kind.upper(), 0) + int(count)
+    return cfg
+
+
+def build_tier(source_driver: str, target_driver: str) -> tuple[int, str]:
+    """Same-build-first tier (v1.6.0): 0 same, 1 near, 2 unknown, 3 different.
+
+    Same = exact driver configuration (1DD is NOT 1DD+1PR).
+    Near = same driver types with different counts (1DD+2BA vs
+    1DD+3BA, 2DD vs 1DD), or differing only by a passive radiator.
+    Unknown = either layout not in the database (neutral, labelled).
+    Different = anything else: PEQ there is a tonal preview only.
+    Cable material (e.g. silver-plated OFC) never defines build —
+    it is not part of the acoustic tuning PEQ copies. Diaphragm /
+    driver-lineage detail (e.g. EW200's SCP silicon-crystal
+    diaphragm from the EA500 lineage) is not used yet: verified
+    diaphragm data does not exist across the flagship pool, and
+    using it for one brand only would bias ranking. If verified
+    pool-wide diaphragm metadata arrives, it belongs as a tie-break
+    inside the same-build tier, not as a new tier.
+    """
+    src = parse_driver_config(source_driver)
+    tgt = parse_driver_config(target_driver)
+    if src is None or tgt is None:
+        return 2, "Build unknown"
+    if src == tgt:
+        return 0, "Same build"
+    if set(src) == set(tgt):
+        return 1, "Near build"
+    only_pr = (set(src) ^ set(tgt)) == {"PR"} and all(
+        src.get(k, 0) == tgt.get(k, 0)
+        for k in (set(src) | set(tgt)) - {"PR"})
+    if only_pr:
+        return 1, "Near build"
+    return 3, "Different build — tonal preview"
+
+
 def architecture_score(source_driver: str, source_shell: str,
                        target_driver: str, target_shell: str) -> float:
     """0-100: similar driver layout and shell material score higher.
@@ -519,9 +576,12 @@ def architecture_score(source_driver: str, source_shell: str,
             target_driver.strip().lower() in unknown:
         driver_score = 50.0
     else:
+        tier, _label = build_tier(source_driver, target_driver)
         sf, tf = driver_family(source_driver), driver_family(target_driver)
-        if sf == tf:
+        if tier == 0:
             driver_score = 100.0
+        elif tier == 1:
+            driver_score = 80.0
         elif {sf, tf} <= {"single-dd", "dual-dd"}:
             driver_score = 80.0
         elif {sf, tf} <= {"single-dd", "dual-dd", "hybrid", "tribrid", "ba"}:
@@ -568,6 +628,8 @@ class MatchResult:
     eq_score: float = 0.0          # how cleanly PEQ reaches target
     eq_residual_db: float = 0.0    # weighted RMSE left after fast solve
     max_delta_db: float = 0.0      # largest smoothed gap, 20 Hz-6 kHz
+    build_tier: int = 2            # 0 same, 1 near, 2 unknown, 3 different
+    build_label: str = "Build unknown"
 
 
 def _band_mean(grid, db, lo, hi):
@@ -601,10 +663,12 @@ def plain_reason(source_db, target_db, grid, source, target) -> str:
     if source.driver in ("", "—", "Unknown"):
         parts.append("your IEM's driver layout is not in the database, "
                      "so this match is based mainly on the curve")
-    elif driver_family(source.driver) == driver_family(target.driver):
-        parts.append(f"same {target.driver} family, so EQ moves tend to behave similarly")
+    elif build_tier(source.driver, target.driver)[0] == 0:
+        parts.append(f"same build ({target.driver}) as yours, so PEQ can move it near this tone")
+    elif build_tier(source.driver, target.driver)[0] == 1:
+        parts.append(f"near build ({target.driver}), so PEQ should get close in tone")
     else:
-        parts.append(f"different driver layout ({target.driver}), so EQ can copy the balance but not every texture")
+        parts.append(f"different build ({target.driver}) — tonal preview only, may sound smoother or muted")
     text = "; ".join(parts)
     return text[:1].upper() + text[1:] + "."
 
@@ -622,6 +686,12 @@ def rank_flagships(source, candidates, grid: np.ndarray = GRID,
     higher_tier=False so the UI can label them honestly instead of
     pretending they are a step up.
 
+    Ordering is same-build-first (v1.6.0): exact driver
+    configuration first, then near build, then unknown, then
+    different build (tonal preview only); within a tier the score
+    below decides. A same/near-build candidate whose curve is far
+    away (curve score < 35, wRMSE > ~3.1 dB) loses its tier
+    priority — same build cannot rescue an unrelated tuning.
     Score = (40% perceptual curve similarity + 15% tilt/slope +
     15% EQ feasibility + 30% driver/shell) x source-confidence
     factor (v1.5.0 formula). Curve
@@ -674,6 +744,7 @@ def rank_flagships(source, candidates, grid: np.ndarray = GRID,
         band = (grid >= 20.0) & (grid <= 6000.0)
         max_delta = float(np.max(np.abs(
             (sm_src - sm_cand - offset)[band])))
+        tier, tier_label = build_tier(source.driver, cand.driver)
         results.append(MatchResult(
             record=cand, score=score, curve_score=curve_score,
             architecture=arch, rmse_db=err,
@@ -681,8 +752,14 @@ def rank_flagships(source, candidates, grid: np.ndarray = GRID,
             higher_tier=is_higher, confidence=confidence,
             confidence_label=conf_label, alignment_db=offset,
             tilt_score=tilt, tilt_delta=tilt_delta, eq_score=eq,
-            eq_residual_db=eq_resid, max_delta_db=max_delta))
-    results.sort(key=lambda r: (-r.score, r.record.name))
+            eq_residual_db=eq_resid, max_delta_db=max_delta,
+            build_tier=tier, build_label=tier_label))
+    def order_key(r):
+        tier = r.build_tier
+        if tier < 2 and r.curve_score < 35.0:
+            tier = 3  # unrelated tuning: no same-build priority
+        return (tier, -r.score, r.record.name)
+    results.sort(key=order_key)
     return results[:top_n]
 
 

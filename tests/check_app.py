@@ -20,7 +20,8 @@ from peq_solver import (GRID, auto_preamp_db, combined_response_db,
                         compare_difference, eq_feasibility,
                         normalized_on_grid, perceptual_rmse,
                         perceptual_weights, plain_compare_summary,
-                        rank_flagships, rmse, source_confidence,
+                        build_tier, parse_driver_config, rank_flagships, rmse,
+                        source_confidence,
                         solve_peq, tilt_score)
 
 FAILURES = []
@@ -52,8 +53,23 @@ def main() -> int:
           "(" + ", ".join(f"{m.record.name} {m.score:.0f}%" for m in matches) + ")")
     check("all recommendations >= $200",
           all(m.record.price >= 200 for m in matches))
-    check("scores sorted descending",
-          all(matches[i].score >= matches[i + 1].score for i in range(4)))
+    check("same-build-first ordering (tier, then score)",
+          all((matches[i].build_tier, -matches[i].score)
+              <= (matches[i + 1].build_tier, -matches[i + 1].score)
+              for i in range(4)),
+          "(" + ", ".join(f"{m.record.name}:{m.build_label}"
+                           for m in matches) + ")")
+    check("EW200 (1DD): EA1000 (1DD+1PR) is near, not same build",
+          build_tier("1DD", "1DD+1PR") == (1, "Near build")
+          and build_tier("1DD", "1DD")[0] == 0
+          and build_tier("1DD+2BA Hybrid", "1DD+3BA Hybrid")[0] == 1
+          and build_tier("1DD", "5BA")[0] == 3
+          and build_tier("—", "1DD") == (2, "Build unknown")
+          and parse_driver_config("Dual DD") == {"DD": 2}
+          and parse_driver_config("Unknown") is None)
+    check("EW200 #1 is a same-build match when one exists",
+          matches[0].build_tier == 0,
+          f"({matches[0].record.name} {matches[0].build_label})")
     check("all matches are higher tier (more expensive than entered)",
           all(m.higher_tier and m.record.price > source.price
               for m in matches))
@@ -228,7 +244,7 @@ def main() -> int:
                   profile2.get("source") == "Simgot EW200"
                   and profile2.get("target") == win.target.name
                   and "compare" not in profile2
-                  and profile2.get("app_version") == "1.5.1")
+                  and profile2.get("app_version") == "1.6.0")
             win.close()
     except ImportError as exc:
         check("GUI one-input flow (PySide6 available)", False, f"({exc})")

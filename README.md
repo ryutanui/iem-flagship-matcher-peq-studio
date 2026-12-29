@@ -3,7 +3,7 @@
 **Hear how your IEM would be tuned if it followed a higher-tier IEM's
 tonal balance — explore before buying.** Type in one IEM — owned or
 not, partial name works — and the app automatically finds the
-nearest-similarity higher-tier (more expensive) IEM, draws both
+nearest higher-tier (more expensive) IEM **with the same build first**, draws both
 frequency-response curves on the graph as proof of the similarity, and
 calculates a 10-band parametric EQ (PEQ) that moves your IEM toward
 that IEM's tonal balance. Export is a universal EqualizerAPO-format
@@ -24,6 +24,18 @@ not as an upgrade. If the result feels muted, soften the PEQ in the
 editor (lower the filter gains) and set your volume by ear; listening
 level is your personal choice.
 
+**Same build first (v1.6.0):** if your cheaper IEM has the same driver
+layout as a more expensive one, the difference is mostly tuning — and
+tuning is what PEQ can copy, so it can get near that tone. Matches are
+ordered: exact same driver configuration first ("Same build"), then
+near build (same driver types, different counts, or differing only by
+a passive radiator), then build unknown, then different build
+("Different build — tonal preview": balance only, may sound smoother
+or muted, not premium). Within each group the similarity score
+decides. A same/near-build IEM whose curve is far away (curve score
+under 35) loses its priority. Unknown driver layouts are labelled,
+never guessed.
+Cable material (such as silver-plated OFC) does not define build match. Diaphragm/driver-lineage detail is not used yet because verified data does not exist across the whole pool; it would belong as a same-build tie-break once it does. 
 ![IEM Flagship Matcher & PEQ Studio](docs/Screenshot%202026-12-26%20at%2009.26.21.png)
 ![IEM Flagship Matcher & PEQ Studio](docs/Screenshot%202026-12-26%20at%2009.26.39.png)
 ![IEM Flagship Matcher & PEQ Studio](docs/Screenshot%202026-12-26%20at%2009.26.51.png)
@@ -32,10 +44,11 @@ level is your personal choice.
 A macOS desktop app (Apple Silicon friendly), written in Python with
 PySide6. Measurements are by Crinacle (IEC60318-4 / 711 rig), downloaded
 to your machine on first sync — no measurement files are bundled.
-Example: the Simgot EW200's nearest higher-tier match is the Simgot
-EA1000 at 85% similarity.
+Example: the Simgot EW200 (1DD) now matches same-build 1DD flagships
+first (Tanchjim Oxygen leads on the validation cache); the Simgot
+EA1000 is 1DD+passive-radiator, so it is labelled near build, not same.
 
-Author: Ronny Ryutanui. Current version: v1.5.1.
+Author: Ronny Ryutanui. Current version: v1.6.0.
 
 ## Run it on your Mac
 
